@@ -1,0 +1,31 @@
+[package]
+name = "specscope"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "SpecScope - system information, diagnostics and benchmarks for Windows"
+
+[[bin]]
+name = "SpecScope"
+path = "src/main.rs"
+
+[dependencies]
+scope-common.workspace = true
+slint.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+winreg.workspace = true
+windows-sys.workspace = true
+fancy-regex.workspace = true
+sha2.workspace = true
+rfd.workspace = true
+arboard.workspace = true
+sysinfo = { version = "0.40", default-features = false, features = ["system", "network"] }
+memchr = "2"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+
+[build-dependencies]
+slint-build.workspace = true
+buildkit.workspace = true
