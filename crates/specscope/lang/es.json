@@ -676,5 +676,9 @@
  "“{name}” will be started.": "Se iniciará «{name}».",
  "“{name}” will be unregistered (its registry key is backed up first) and its file moved to the Recycle Bin:\n{path}": "Se anulará el registro de «{name}» (antes se hace una copia de su clave del registro) y su archivo irá a la Papelera de reciclaje:\n{path}",
  "“{name}” will be unregistered. Its program file stays on disk. Its registry key is backed up first.": "Se anulará el registro de «{name}». Su archivo de programa permanece en el disco. Antes se hace una copia de su clave del registro.",
- "“{name}” will stop. Services that depend on it may stop too.": "Se detendrá «{name}». Los servicios que dependen de él también pueden detenerse."
+ "“{name}” will stop. Services that depend on it may stop too.": "Se detendrá «{name}». Los servicios que dependen de él también pueden detenerse.",
+ "Kernel Modules": "Módulos del kernel",
+ "Installed Packages": "Paquetes instalados",
+ "Package Updates": "Actualizaciones de paquetes",
+ "Firewall services": "Servicios de firewall"
 }

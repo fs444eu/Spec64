@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
-description = "SpecScope - system information, diagnostics and benchmarks for Windows"
+description = "SpecScope - system information, diagnostics and benchmarks for Windows and Linux"
 
 [[bin]]
 name = "SpecScope"
@@ -16,8 +16,6 @@ slint.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 chrono.workspace = true
-winreg.workspace = true
-windows-sys.workspace = true
 fancy-regex.workspace = true
 sha2.workspace = true
 rfd.workspace = true
@@ -25,6 +23,14 @@ arboard.workspace = true
 sysinfo = { version = "0.40", default-features = false, features = ["system", "network"] }
 memchr = "2"
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd = { workspace = true, features = ["xdg-portal", "wayland"] }
+arboard = { workspace = true, features = ["wayland-data-control"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg.workspace = true
+windows-sys.workspace = true
 
 [build-dependencies]
 slint-build.workspace = true

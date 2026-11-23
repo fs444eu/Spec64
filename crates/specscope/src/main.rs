@@ -18,6 +18,7 @@ mod bench;
 mod collect;
 mod fmt;
 mod live;
+#[cfg(windows)]
 mod mouse;
 mod pages;
 mod report;
@@ -235,7 +236,7 @@ fn parent_of(pid: &str) -> Option<&'static str> {
 
 fn children_of(pid: &str) -> Vec<&'static str> {
     if pid == ROOT {
-        return pages::TREE.iter().map(|c| c.0).collect();
+        return pages::nodes().iter().filter(|n| n.parent.is_none()).map(|n| n.id).collect();
     }
     pages::node(pid).map(|n| n.children.clone()).unwrap_or_default()
 }
@@ -506,7 +507,7 @@ impl Ctx {
         match index {
             0 => {
                 let mut v = vec![e("save_report", tr!("Save report…"), "save_alt", "Ctrl+S", true)];
-                if !st.admin {
+                if !st.admin && cfg!(windows) {
                     v.push(e("restart_admin", tr!("Restart as administrator"), "shield", "", true));
                 }
                 v.push(Self::separator());
@@ -711,11 +712,11 @@ impl Ctx {
         let mut rows = Vec::new();
         if st.tab == "menu" {
             rows.push(row(ROOT, 0, -1));
-            for (cid, _title, _icon, kids) in pages::TREE {
-                let is_open = st.open.contains(*cid);
-                rows.push(row(cid, 1, is_open as i32));
+            for cat in pages::nodes().iter().filter(|n| n.parent.is_none()) {
+                let is_open = st.open.contains(cat.id);
+                rows.push(row(cat.id, 1, is_open as i32));
                 if is_open {
-                    rows.extend(kids.iter().map(|k| row(k.0, 2, -1)));
+                    rows.extend(cat.children.iter().map(|k| row(k, 2, -1)));
                 }
             }
         } else {
@@ -2125,6 +2126,7 @@ fn main() {
     start_ticker();
     start_thermal(thermal_wanted);
     // Side mouse buttons: MB4 = back, MB5 = forward (hook thread -> UI thread).
+    #[cfg(windows)]
     mouse::start(|forward| {
         let _ = slint::invoke_from_event_loop(move || with_ctx(|c| if forward { c.go_forward() } else { c.go_back() }));
     });

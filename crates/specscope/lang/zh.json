@@ -676,5 +676,9 @@
  "“{name}” will be started.": "将启动“{name}”。",
  "“{name}” will be unregistered (its registry key is backed up first) and its file moved to the Recycle Bin:\n{path}": "将取消注册“{name}”（操作前会先备份其注册表项），并将其文件移至回收站：\n{path}",
  "“{name}” will be unregistered. Its program file stays on disk. Its registry key is backed up first.": "将取消注册“{name}”。其程序文件保留在磁盘上。操作前会先备份其注册表项。",
- "“{name}” will stop. Services that depend on it may stop too.": "“{name}”将停止。依赖它的服务也可能停止。"
+ "“{name}” will stop. Services that depend on it may stop too.": "“{name}”将停止。依赖它的服务也可能停止。",
+ "Kernel Modules": "内核模块",
+ "Installed Packages": "已安装的软件包",
+ "Package Updates": "软件包更新",
+ "Firewall services": "防火墙服务"
 }

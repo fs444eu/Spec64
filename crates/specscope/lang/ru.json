@@ -676,5 +676,9 @@
  "“{name}” will be started.": "«{name}» будет запущена.",
  "“{name}” will be unregistered (its registry key is backed up first) and its file moved to the Recycle Bin:\n{path}": "«{name}» будет удалена из системы (перед этим сохранится копия её раздела реестра), а её файл перемещён в корзину:\n{path}",
  "“{name}” will be unregistered. Its program file stays on disk. Its registry key is backed up first.": "«{name}» будет удалена из системы. Файл программы останется на диске. Перед этим сохранится копия её раздела реестра.",
- "“{name}” will stop. Services that depend on it may stop too.": "«{name}» будет остановлена. Зависящие от неё службы тоже могут остановиться."
+ "“{name}” will stop. Services that depend on it may stop too.": "«{name}» будет остановлена. Зависящие от неё службы тоже могут остановиться.",
+ "Kernel Modules": "Модули ядра",
+ "Installed Packages": "Установленные пакеты",
+ "Package Updates": "Обновления пакетов",
+ "Firewall services": "Службы брандмауэра"
 }

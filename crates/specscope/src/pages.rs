@@ -1562,7 +1562,7 @@ fn page_security(d: &D) -> Spec {
     let uac = d.rows("uac");
     let defender = d.first("defender");
     let has_tpm = tpm.as_object().is_some_and(|o| !o.is_empty());
-    let mut sections = vec![sec(tr!("Windows security"), "security", vec![
+    let mut sections = vec![sec(tr!(if cfg!(windows) { "Windows security" } else { "Security" }), "security", vec![
         it(tr!("User Account Control"), uac.first().map(|u| onoff(Some(truthy(u))).unwrap())),
         it(tr!("Secure Boot"), onoff(fw.b("secure_boot"))),
         it(tr!("Boot mode"), fw.s("type")),
@@ -1627,7 +1627,7 @@ fn page_firewall(d: &D) -> Spec {
         .collect();
     let products = d.rows("fwprod").iter().map(|p| it(p.s("displayName").unwrap_or_else(|| "None".into()), onoff(av_state(p.g("productState")).0))).collect();
     Spec::Fields(vec![
-        sec(tr!("Windows Firewall profiles"), "local_fire_department", profiles),
+        sec(tr!(if cfg!(windows) { "Windows Firewall profiles" } else { "Firewall services" }), "local_fire_department", profiles),
         sec(tr!("Firewall products"), "shield", products),
     ])
 }
@@ -1868,15 +1868,44 @@ pub struct Node {
     pub children: Vec<&'static str>,
 }
 
+/// Pages with nothing to show on Linux (DirectX, Windows Security Center, event logs,
+/// SMB shares).
+const LINUX_HIDDEN: &[&str] = &["directx", "dx_files", "dx_video", "antivirus", "eventlogs", "shares"];
+
+fn hidden_here(id: &str) -> bool {
+    cfg!(not(windows)) && LINUX_HIDDEN.contains(&id)
+}
+
+/// Linux names of the pages that are about Windows by name.
+fn local_title(id: &str, title: &'static str) -> &'static str {
+    if cfg!(windows) {
+        return title;
+    }
+    match id {
+        "os_group" => "Operating System",
+        "gpu" => "Video",
+        "pnp" => "Devices",
+        "drivers" => "Kernel Modules",
+        "programs" => "Installed Packages",
+        "updates" => "Package Updates",
+        "winsec" => "Security",
+        _ => title,
+    }
+}
+
 /// Every node in tree order (categories and their pages).
 pub fn nodes() -> &'static [Node] {
     static NODES: std::sync::OnceLock<Vec<Node>> = std::sync::OnceLock::new();
     NODES.get_or_init(|| {
         let mut out = Vec::new();
         for (cid, title, icon, kids) in TREE {
-            out.push(Node { id: cid, title, icon, parent: None, children: kids.iter().map(|k| k.0).collect() });
-            for (kid, ktitle, kicon) in kids.iter() {
-                out.push(Node { id: kid, title: ktitle, icon: kicon, parent: Some(cid), children: vec![] });
+            if hidden_here(cid) {
+                continue;
+            }
+            let kids: Vec<_> = kids.iter().filter(|k| !hidden_here(k.0)).collect();
+            out.push(Node { id: cid, title: local_title(cid, title), icon, parent: None, children: kids.iter().map(|k| k.0).collect() });
+            for (kid, ktitle, kicon) in kids {
+                out.push(Node { id: kid, title: local_title(kid, ktitle), icon: kicon, parent: Some(cid), children: vec![] });
             }
         }
         out
