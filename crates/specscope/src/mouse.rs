@@ -33,11 +33,10 @@ unsafe extern "system" fn proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRE
     if code == 0 && wparam as u32 == WM_XBUTTONDOWN {
         let info = unsafe { &*(lparam as *const MSLLHOOKSTRUCT) };
         let button = (info.mouseData >> 16) & 0xFFFF;
-        if (button == XBUTTON1 || button == XBUTTON2) && under_our_window(info.pt) {
-            if let Some(cb) = CALLBACK.get() {
+        if (button == XBUTTON1 || button == XBUTTON2) && under_our_window(info.pt)
+            && let Some(cb) = CALLBACK.get() {
                 cb(button == XBUTTON2);
             }
-        }
     }
     unsafe { CallNextHookEx(std::ptr::null_mut(), code, wparam, lparam) }
 }

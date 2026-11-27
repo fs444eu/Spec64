@@ -71,41 +71,53 @@ pub struct Row {
 #[derive(Clone, Debug)]
 pub enum Spec {
     Fields(Vec<Section>),
-    Table { columns: Vec<(String, u32)>, rows: Vec<Row>, services: bool },
+    /// `right`: per column, numbers that line up on the right.
+    Table { columns: Vec<(String, u32)>, right: Vec<bool>, rows: Vec<Row>, services: bool },
     Bench { bench: String, sections: Vec<Section> },
 }
 
-/// A table cell: what it shows and how it sorts.
-pub struct Cell(String, Key);
+/// A table cell: what it shows, how it sorts and whether it is a number (right-aligned).
+pub struct Cell(String, Key, bool);
 
 pub fn cs(s: impl Into<Option<String>>) -> Cell {
     let s = s.into().unwrap_or_default();
-    Cell(s.clone(), Key::Str(s.to_lowercase()))
+    Cell(s.clone(), Key::Str(s.to_lowercase()), false)
 }
 
 /// A cell from a JSON value: numbers sort as numbers.
 pub fn cv(v: &Value) -> Cell {
     match v {
-        Value::Number(_) | Value::Bool(_) => Cell(py_str(v).unwrap_or_default(), Key::Num(as_f64(v).unwrap_or(0.0))),
-        Value::Null => Cell(String::new(), Key::Str(String::new())),
+        Value::Number(_) | Value::Bool(_) => Cell(py_str(v).unwrap_or_default(), Key::Num(as_f64(v).unwrap_or(0.0)), v.is_number()),
+        Value::Null => Cell(String::new(), Key::Str(String::new()), false),
         other => cs(py_str(other)),
     }
 }
 
-/// Shown text, numeric sort key.
+/// A number or size: shown text, numeric sort key.
 pub fn cn(shown: impl Into<Option<String>>, key: f64) -> Cell {
-    Cell(shown.into().unwrap_or_default(), Key::Num(key))
+    Cell(shown.into().unwrap_or_default(), Key::Num(key), true)
+}
+
+/// A date: shown text, sorts by `key` (unix time).
+pub fn cdate(shown: impl Into<Option<String>>, key: f64) -> Cell {
+    Cell(shown.into().unwrap_or_default(), Key::Num(key), false)
 }
 
 fn table(columns: &[(&str, u32)], items: Vec<(Vec<Cell>, Option<usize>)>, services: bool) -> Spec {
+    // A fixed-width column of numbers only lines up on the right (the last, stretching
+    // column stays left: on a wide window its values would drift away from the rest).
+    let mut right: Vec<bool> = columns.iter().map(|(_, w)| *w > 0 && !items.is_empty()).collect();
     let rows = items
         .into_iter()
         .map(|(cells, svc)| {
+            for (r, c) in right.iter_mut().zip(&cells) {
+                *r &= c.2 || c.0.is_empty();
+            }
             let (cells, keys): (Vec<String>, Vec<Key>) = cells.into_iter().map(|c| (c.0, c.1)).unzip();
             Row { cells, keys, service: svc }
         })
         .collect();
-    Spec::Table { columns: columns.iter().map(|(t, w)| (tr!(t), *w)).collect(), rows, services }
+    Spec::Table { columns: columns.iter().map(|(t, w)| (tr!(t), *w)).collect(), right, rows, services }
 }
 
 fn t(v: impl Into<Option<String>>) -> Option<FVal> {
@@ -1013,9 +1025,9 @@ fn page_processes(d: &D) -> Spec {
                 cs(Some(p.name.clone())),
                 cn(Some(p.pid.to_string()), p.pid as f64),
                 cs(Some(user)),
-                cn(Some(fsize(p.mem as f64, 1)), p.mem as f64),
+                cn((p.mem > 0).then(|| fsize(p.mem as f64, 1)), p.mem as f64),
                 cn(Some(p.threads.to_string()), p.threads as f64),
-                cn(fdatetime(started), p.started),
+                cdate(fdatetime(started), p.started),
                 cs(Some(p.exe.clone())),
             ], None)
         })
@@ -1410,7 +1422,7 @@ fn page_dx_files(d: &D) -> Spec {
                     let ts = f.f("date").unwrap_or(0.0);
                     let when = chrono::DateTime::from_timestamp(ts as i64, 0).map(|t| t.with_timezone(&Local).naive_local());
                     let size = f.f("size").unwrap_or(0.0);
-                    (vec![cv(f.g("name")), cv(f.g("version")), cn(Some(fsize(size, 1)), size), cn(fdatetime(when), ts)], None)
+                    (vec![cv(f.g("name")), cv(f.g("version")), cn(Some(fsize(size, 1)), size), cdate(fdatetime(when), ts)], None)
                 })
                 .collect()
         })
@@ -1529,7 +1541,7 @@ fn page_programs(d: &D) -> Spec {
                         cv(p.g("name")),
                         cv(p.g("version")),
                         cv(p.g("publisher")),
-                        Cell(install_date(&date), Key::Str(date.to_lowercase())),
+                        Cell(install_date(&date), Key::Str(date.to_lowercase()), false),
                         cn(Some(if p.t("size") { fsize(size * 1024.0, 1) } else { String::new() }), size),
                     ], None)
                 })
@@ -1551,7 +1563,7 @@ fn page_updates(d: &D) -> Spec {
         .map(|h| {
             let dt = collect::cim_date(h.g("InstalledOn"));
             let ts = dt.and_then(|d| d.and_local_timezone(Local).single()).map(|d| d.timestamp() as f64).unwrap_or(0.0);
-            (vec![cv(h.g("HotFixID")), cv(h.g("Description")), cn(fdate(dt), ts), cv(h.g("InstalledBy"))], None)
+            (vec![cv(h.g("HotFixID")), cv(h.g("Description")), cdate(fdate(dt), ts), cv(h.g("InstalledBy"))], None)
         })
         .collect();
     table(&[("Update", 130), ("Description", 200), ("Installed", 120), ("Installed by", 0)], rows, false)
@@ -1779,7 +1791,10 @@ fn page_bench(d: &D, bid: &str) -> Spec {
 // ---------------------------------------------------------------------------
 //  Tree: (id, title, icon, children)
 // ---------------------------------------------------------------------------
-pub const TREE: &[(&str, &str, &str, &[(&str, &str, &str)])] = &[
+/// A child page: (id, title, icon).
+pub type Leaf = (&'static str, &'static str, &'static str);
+
+pub const TREE: &[(&str, &str, &str, &[Leaf])] = &[
     ("computer", "Computer", "computer", &[
         ("summary", "Summary", "summarize"),
         ("computer_name", "Computer Name", "badge"),
@@ -1994,6 +2009,7 @@ mod tests {
 
     #[test]
     fn without_admin_says_so() {
+        scope_common::i18n::init(&[]);
         assert_eq!(disk_counters(false, None, &serde_json::json!(0)).len(), 1);
     }
 

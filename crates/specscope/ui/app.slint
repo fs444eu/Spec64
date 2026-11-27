@@ -41,6 +41,8 @@ export struct FieldRow {
 export struct Column {
     title: string,
     width: float,
+    // numbers: aligned to the right
+    right: bool,
     // 0 none, 1 up, 2 down
     arrow: int,
 }
@@ -301,6 +303,7 @@ component ColumnHeader inherits Rectangle {
                     font-size: 12px;
                     font-weight: 600;
                     color: Theme.secondary;
+                    horizontal-alignment: c.right ? right : left;
                     vertical-alignment: center;
                     overflow: elide;
                     horizontal-stretch: 1;
@@ -902,6 +905,7 @@ export component AppWindow inherits Window {
                                                     text: c;
                                                     font-size: 13px;
                                                     color: Theme.text;
+                                                    horizontal-alignment: Ui.columns[j].right ? right : left;
                                                     vertical-alignment: center;
                                                     overflow: elide;
                                                 }

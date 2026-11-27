@@ -118,11 +118,10 @@ pub fn opt_bool(v: &Value) -> Option<bool> {
 
 /// A number table lookup: the translated name, or the raw value.
 pub fn lookup(table: &[(i64, &str)], key: &Value) -> Option<String> {
-    if let Some(i) = crate::val::as_i64(key) {
-        if let Some((_, name)) = table.iter().find(|(k, _)| *k == i) {
+    if let Some(i) = crate::val::as_i64(key)
+        && let Some((_, name)) = table.iter().find(|(k, _)| *k == i) {
             return Some(tr!(name));
         }
-    }
     match key {
         Value::Null => None,
         Value::String(s) if s.is_empty() => None,

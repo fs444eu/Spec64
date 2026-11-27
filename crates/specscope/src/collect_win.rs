@@ -169,11 +169,11 @@ pub fn query_cim() -> Map<String, Value> {
 fn reg_to_json(v: &RegValue) -> Value {
     match v.vtype {
         REG_SZ | REG_EXPAND_SZ => {
-            let words: Vec<u16> = v.bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+            let words: Vec<u16> = v.bytes.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
             Value::String(from_wide(&words))
         }
         REG_MULTI_SZ => {
-            let words: Vec<u16> = v.bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+            let words: Vec<u16> = v.bytes.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
             Value::Array(
                 String::from_utf16_lossy(&words)
                     .split('\0')

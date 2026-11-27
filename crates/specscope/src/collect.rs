@@ -75,6 +75,7 @@ pub struct Proc {
     pub pid: u32,
     pub name: String,
     pub user: String,
+    /// Working set, bytes; 0 when unknown (no access without administrator).
     pub mem: u64,
     pub threads: u32,
     pub exe: String,

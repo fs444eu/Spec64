@@ -12,7 +12,7 @@ pub fn py_str(v: &Value) -> Option<String> {
         Value::String(s) => Some(s.clone()),
         Value::Bool(b) => Some(if *b { "True" } else { "False" }.into()),
         Value::Number(n) => Some(num_str(n)),
-        Value::Array(a) => Some(format!("[{}]", a.iter().map(|x| py_repr(x)).collect::<Vec<_>>().join(", "))),
+        Value::Array(a) => Some(format!("[{}]", a.iter().map(py_repr).collect::<Vec<_>>().join(", "))),
         Value::Object(_) => Some(v.to_string()),
     }
 }

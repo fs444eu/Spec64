@@ -182,7 +182,7 @@ struct State {
     toast_gen: u64,
     toast_path: Option<String>,
     picker: scope_common::picker::Shared,
-    picker_show: Option<Rc<dyn Fn(&scope_common::picker::Picker)>>,
+    picker_show: Option<scope_common::picker::Show>,
     /// The theme in use follows Windows: its last known darkness.
     system_dark: bool,
 }
@@ -779,21 +779,19 @@ impl Ctx {
         st.sel_text = Some(text);
         if field {
             for (j, on) in [(prev, false), (Some(i), true)] {
-                if let Some(j) = j {
-                    if let Some(mut r) = st.fields.row_data(j) {
+                if let Some(j) = j
+                    && let Some(mut r) = st.fields.row_data(j) {
                         r.selected = on;
                         st.fields.set_row_data(j, r);
                     }
-                }
             }
         } else {
             for (j, on) in [(prev, false), (Some(i), true)] {
-                if let Some(j) = j {
-                    if let Some(mut r) = st.rows.row_data(j) {
+                if let Some(j) = j
+                    && let Some(mut r) = st.rows.row_data(j) {
                         r.selected = on;
                         st.rows.set_row_data(j, r);
                     }
-                }
             }
         }
     }
@@ -804,12 +802,11 @@ impl Ctx {
 
     fn copy_selected(&self) {
         let text = self.st.borrow().sel_text.clone();
-        if let Some(text) = text {
-            if Self::set_clipboard(&text) {
+        if let Some(text) = text
+            && Self::set_clipboard(&text) {
                 let short: String = text.replace('\t', " — ").chars().take(80).collect();
                 self.set_status(&tr!("Copied: {text}", text = short));
             }
-        }
     }
 
     fn copy_page(&self) {
@@ -817,11 +814,10 @@ impl Ctx {
             let st = self.st.borrow();
             st.spec.as_ref().map(|spec| report::spec_text(&title_of(&st.page), spec))
         };
-        if let Some(text) = text {
-            if Self::set_clipboard(&text) {
+        if let Some(text) = text
+            && Self::set_clipboard(&text) {
                 self.set_status(&tr!("Page copied to the clipboard"));
             }
-        }
     }
 
     fn focus_filter(&self) {
@@ -908,7 +904,7 @@ impl Ctx {
                     ui.set_fields(ModelRc::from(st.fields.clone()));
                     ui.set_body_kind("fields".into());
                 }
-                Spec::Table { columns, rows, services } => {
+                Spec::Table { columns, right, rows, services } => {
                     let fixed: u32 = columns.iter().map(|c| c.1).sum();
                     let sort = self.st.borrow().sort.get(&pid).copied();
                     let cols: Vec<Column> = columns
@@ -917,6 +913,7 @@ impl Ctx {
                         .map(|(i, (t, w))| Column {
                             title: ss(t),
                             width: *w as f32,
+                            right: right.get(i).copied().unwrap_or(false),
                             arrow: match sort {
                                 Some((c, asc)) if c == i => if asc { 1 } else { 2 },
                                 _ => 0,
@@ -1685,11 +1682,10 @@ impl Ctx {
     fn picker_close(&self, apply: bool) {
         let value = self.st.borrow().picker.borrow_mut().take().map(|p| p.value());
         self.app().global::<Ui>().set_picker_open(false);
-        if apply {
-            if let Some(v) = value {
+        if apply
+            && let Some(v) = value {
                 self.set_accent_color(&v);
             }
-        }
         self.app().invoke_focus_keys();
     }
 
@@ -1700,7 +1696,7 @@ impl Ctx {
         let ui = app.global::<Ui>();
         ui.set_dlg_title(ss(tr!("About {app}", app = APP_NAME)));
         ui.set_about_version(ss(tr!("Version {v} · by bpsx444", v = APP_VERSION)));
-        ui.set_about_tech(ss("Rust · Slint 1.19".to_string()));
+        ui.set_about_tech(ss("Rust · Slint 1.19"));
         ui.set_about_settings(ss(tr!("Settings: {path}", path = path)));
         self.open_dialog("about");
     }
