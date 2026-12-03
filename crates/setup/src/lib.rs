@@ -1,4 +1,4 @@
-//! The installer of SpecScope, ServiceScope and NLightin (setup.py of each Python app;
+//! The installer of Spec64, ServiceScope and NLightin (setup.py of each Python app;
 //! one binary per app, same flow and look).
 //!
 //! ```text
@@ -76,7 +76,7 @@ impl App {
     }
 }
 
-pub const SPECSCOPE_MANIFEST: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/manifest_specscope.rs"));
+pub const SPEC64_MANIFEST: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/manifest_spec64.rs"));
 
 // ---------------------------------------------------------------------------
 //  Strings
@@ -643,6 +643,6 @@ mod tests {
 
     #[test]
     fn manifests_name_the_apps() {
-        assert_eq!(SPECSCOPE_MANIFEST[0].0, "SpecScope.exe");
+        assert_eq!(SPEC64_MANIFEST[0].0, "Spec64.exe");
     }
 }

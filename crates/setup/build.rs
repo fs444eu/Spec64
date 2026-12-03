@@ -1,7 +1,7 @@
 //! The installers check what they install: SHA-256 of the app EXE (and, for NLightin,
 //! of every file of the bundled OpenRGB) is compiled into each setup.exe, where a
 //! user's program can't change it. So build the apps first
-//! (`cargo build --release -p specscope`) and put OpenRGB
+//! (`cargo build --release -p spec64`) and put OpenRGB
 //! in target/openrgb (or OPENRGB_DIR); dist.ps1 does it all.
 
 use std::collections::HashMap;
@@ -46,7 +46,7 @@ fn main() {
     slint_build::compile_with_config("ui/setup.slint", config).unwrap();
 
     let apps = [
-        ("specscope", "SpecScope", "SpecScopeSetup", false),
+        ("spec64", "Spec64", "Spec64Setup", false),
     ];
     for (id, name, bin, with_openrgb) in apps {
         let exe = release.join(format!("{name}.exe"));

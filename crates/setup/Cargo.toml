@@ -4,14 +4,14 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
-description = "The installer of SpecScope (setup.exe of the installer folder)"
+description = "The installer of Spec64 (setup.exe of the installer folder)"
 
 [lib]
 path = "src/lib.rs"
 
 [[bin]]
-name = "SpecScopeSetup"
-path = "src/bin/specscope.rs"
+name = "Spec64Setup"
+path = "src/bin/spec64.rs"
 
 [dependencies]
 scope-common.workspace = true

@@ -1,5 +1,5 @@
 ﻿# (Saved as UTF-8 with BOM: Windows PowerShell reads the Cyrillic file name right only then.)
-# Builds SpecScope for Windows and its installer folder (build_installer.py of the Python apps).
+# Builds Spec64 for Windows and its installer folder (build_installer.py of the Python apps).
 #
 #   powershell -ExecutionPolicy Bypass -File dist.ps1 [-OpenRgb <folder>] [-Out <folder>]
 #
@@ -7,7 +7,7 @@
 # of the OpenRGB files) it may install, so the apps are built first.
 #
 # Result in -Out (default target\dist):
-#   SpecScope Installer\     setup.exe, SpecScope.exe, Установка.txt
+#   Spec64 Installer\     setup.exe, Spec64.exe, Установка.txt
 # Close the running apps first: a locked EXE can't be replaced.
 
 param(
@@ -29,13 +29,13 @@ function Invoke-Cargo([string[]]$CargoArgs) {
 
 Push-Location $root
 try {
-    Invoke-Cargo @("build", "--release", "-p", "specscope")
+    Invoke-Cargo @("build", "--release", "-p", "spec64")
 
     Invoke-Cargo @("build", "--release", "-p", "setup")
 
     New-Item -ItemType Directory -Force $Out | Out-Null
     $apps = @(
-        @{ Name = "SpecScope"; Id = "specscope"; OpenRgb = $false }
+        @{ Name = "Spec64"; Id = "spec64"; OpenRgb = $false }
     )
     foreach ($a in $apps) {
         $dir = Join-Path $Out "$($a.Name) Installer"

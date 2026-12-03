@@ -1,4 +1,4 @@
-// SpecScope window: menu bar, toolbar, category tree (Menu / Favorites), page header,
+// Spec64 window: menu bar, toolbar, category tree (Menu / Favorites), page header,
 // Field | Value view or sortable table, status bar, dialogs and toasts.
 // All state lives in Rust (main.rs); this file only draws it and reports gestures.
 
@@ -192,7 +192,7 @@ component Logo inherits Image {
     in property <length> size: 32px;
     width: self.size;
     height: self.size;
-    source: @image-url("../../../assets/logos/specscope.svg");
+    source: @image-url("../../../assets/logos/spec64.svg");
     image-rendering: smooth;
 }
 
@@ -351,8 +351,8 @@ component LoadingBody inherits Rectangle {
 }
 
 export component AppWindow inherits Window {
-    title: "SpecScope";
-    icon: @image-url("../../../assets/logos/specscope.svg");
+    title: "Spec64";
+    icon: @image-url("../../../assets/logos/spec64.svg");
     preferred-width: 1240px;
     preferred-height: 800px;
     min-width: 900px;
@@ -1286,7 +1286,7 @@ export component AppWindow inherits Window {
                 height: 6px;
             }
             Text {
-                text: "SpecScope";
+                text: "Spec64";
                 font-size: 22px;
                 font-weight: 700;
                 color: Theme.text;

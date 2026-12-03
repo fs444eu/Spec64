@@ -8,11 +8,11 @@ fn main() {
         .with_library_paths(HashMap::from([("scope".to_string(), ui)]));
     slint_build::compile_with_config("ui/app.slint", config).unwrap();
     buildkit::windows_resources(&buildkit::Resources {
-        product: "SpecScope",
-        description: "SpecScope - system information and diagnostics",
+        product: "Spec64",
+        description: "Spec64 - system information and diagnostics",
         version: env!("CARGO_PKG_VERSION"),
-        file_name: "SpecScope.exe",
-        svg: include_str!("../../assets/logos/specscope.svg"),
+        file_name: "Spec64.exe",
+        svg: include_str!("../../assets/logos/spec64.svg"),
         admin: false,
     });
     println!("cargo:rerun-if-changed=../ui");

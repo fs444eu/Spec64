@@ -105,7 +105,7 @@ fn sha256_mt() -> f64 {
 }
 
 fn compressible(repeat_count: usize) -> Vec<u8> {
-    let mut unit = b"SpecScope benchmark ".to_vec();
+    let mut unit = b"Spec64 benchmark ".to_vec();
     unit.extend(noise(12));
     unit.iter().copied().cycle().take(unit.len() * repeat_count).collect()
 }

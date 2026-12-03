@@ -3,7 +3,7 @@ resolver = "3"
 members = [
     "crates/common",
     "crates/buildkit",
-    "crates/specscope",
+    "crates/spec64",
     "crates/setup",
 ]
 
@@ -64,7 +64,7 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 strip = true
-# SpecScope catches a panicking page builder (catch_unwind)
+# Spec64 catches a panicking page builder (catch_unwind)
 panic = "unwind"
 
 [profile.dev]

@@ -1,4 +1,4 @@
-//! Colours and themes, shared by SpecScope, ServiceScope and NLightin.
+//! Colours and themes, shared by Spec64, ServiceScope and NLightin.
 //!
 //! Neutral greys plus one accent: blue #4CC2FF (or the user's colour / monochrome).
 //! The UI never uses hex colours directly: it reads the semantic roles of
@@ -7,7 +7,7 @@
 /// Which set of neutral greys an app uses. ServiceScope's dark theme is a step lighter.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Neutrals {
-    /// SpecScope and NLightin: near-black window, panels one step lighter.
+    /// Spec64 and NLightin: near-black window, panels one step lighter.
     Scope,
     /// ServiceScope: window dark grey, cards one step lighter.
     Service,

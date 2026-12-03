@@ -1,5 +1,5 @@
 //! Windows services: enumeration, security classification and control.
-//! Shared by SpecScope (Services page) and ServiceScope.
+//! Shared by Spec64 (Services page) and ServiceScope.
 
 use std::path::Path;
 use std::ptr::{null, null_mut};

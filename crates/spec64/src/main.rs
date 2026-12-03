@@ -1,4 +1,4 @@
-//! SpecScope — system information, diagnostics and benchmarks for Windows (spec_scope.py).
+//! Spec64 — system information, diagnostics and benchmarks for Windows (spec_scope.py).
 //!
 //! Classic system-information window: menu bar and toolbar on top, a category tree on
 //! the left (Menu / Favorites tabs), a Field | Value view or a sortable table on the
@@ -8,8 +8,8 @@
 //! reports gestures back. Slow work (WMI, benchmarks, service control) runs on worker
 //! threads and comes back to the UI thread through [`work`].
 //!
-//! Developer switches: SPECSCOPE_SELFTEST=1 opens every page and dialog,
-//! SPECSCOPE_SELFTEST_EXIT=1 closes the window afterwards, SPECSCOPE_SCREENSHOT=path
+//! Developer switches: SPEC64_SELFTEST=1 opens every page and dialog,
+//! SPEC64_SELFTEST_EXIT=1 closes the window afterwards, SPEC64_SCREENSHOT=path
 //! saves a PNG of the window when the self-test (or the first data load) is done.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -47,7 +47,7 @@ use val::Get;
 
 slint::include_modules!();
 
-const APP_NAME: &str = "SpecScope";
+const APP_NAME: &str = "Spec64";
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// The top tree node (all categories).
 const ROOT: &str = "root";
@@ -60,7 +60,7 @@ const GRAPH_H: f64 = 180.0;
 const GRAPH_N: usize = 120;
 
 // ---------------------------------------------------------------------------
-//  Settings (%LOCALAPPDATA%\SpecScope\settings.json)
+//  Settings (%LOCALAPPDATA%\Spec64\settings.json)
 // ---------------------------------------------------------------------------
 #[derive(Clone, Debug, serde::Serialize)]
 struct Settings {
@@ -1887,7 +1887,7 @@ fn start_thermal(wanted: Arc<AtomicBool>) {
 }
 
 // ---------------------------------------------------------------------------
-//  Developer self-test: SPECSCOPE_SELFTEST=1 opens every page and dialog
+//  Developer self-test: SPEC64_SELFTEST=1 opens every page and dialog
 // ---------------------------------------------------------------------------
 type TestStep = (String, Box<dyn Fn(&Ctx)>, u64);
 
@@ -1915,7 +1915,7 @@ fn selftest_steps() -> Vec<TestStep> {
             c.read_needs(&ids, move |c| {
                 let text = c.build_report("full", fmt, false);
                 let hidden = c.build_report("full", fmt, true);
-                let out = std::env::temp_dir().join(format!("specscope-selftest.{fmt}"));
+                let out = std::env::temp_dir().join(format!("spec64-selftest.{fmt}"));
                 let _ = std::fs::write(&out, &text);
                 println!("[selftest]      report {fmt}: {} chars ({} private) -> {}", text.len(), hidden.len(), out.display());
             });
@@ -1972,11 +1972,11 @@ fn selftest_steps() -> Vec<TestStep> {
         add(&format!("language {code}"), Box::new(move |c| c.set_language(code)), 200);
     }
     add("sensor live", Box::new(|c| c.navigate("sensor", true)), 3000);
-    if let Ok(target) = std::env::var("SPECSCOPE_SELFTEST_PAGE") {
+    if let Ok(target) = std::env::var("SPEC64_SELFTEST_PAGE") {
         add(&format!("stay on {target}"), Box::new(move |c| c.navigate(&target, true)), 1500);
     }
     // Leave a popup open for the screenshot: settings | about | report | stability | picker | menu.
-    if let Ok(what) = std::env::var("SPECSCOPE_SELFTEST_OPEN") {
+    if let Ok(what) = std::env::var("SPEC64_SELFTEST_OPEN") {
         add(&format!("open {what}"), Box::new(move |c| match what.as_str() {
             "settings" => c.open_settings(),
             "about" => c.open_about(),
@@ -2022,13 +2022,13 @@ fn run_selftest(steps: Rc<Vec<TestStep>>, i: usize) {
 }
 
 fn finish_selftest(c: &Ctx) {
-    if let Ok(path) = std::env::var("SPECSCOPE_SCREENSHOT") {
+    if let Ok(path) = std::env::var("SPEC64_SCREENSHOT") {
         match scope_common::snapshot(c.app().window(), &path) {
             Ok(()) => println!("[selftest] screenshot -> {path}"),
             Err(e) => println!("[selftest] screenshot failed: {e}"),
         }
     }
-    if std::env::var_os("SPECSCOPE_SELFTEST_EXIT").is_some() {
+    if std::env::var_os("SPEC64_SELFTEST_EXIT").is_some() {
         c.exit_app();
     }
 }
@@ -2044,7 +2044,12 @@ fn main() {
         ("zh", include_str!("../lang/zh.json")),
     ]);
     let data_dir = cfg::data_dir(APP_NAME);
-    let settings_path = cfg::settings_path("SPECSCOPE_SETTINGS", &data_dir);
+    // Spec64 was SpecScope: its settings folder moves over once.
+    let old_dir = cfg::data_dir("SpecScope");
+    if !data_dir.exists() && old_dir.is_dir() {
+        let _ = std::fs::rename(&old_dir, &data_dir);
+    }
+    let settings_path = cfg::settings_path("SPEC64_SETTINGS", &data_dir);
     let (settings, issue) = load_settings(&settings_path);
     let lang = i18n::set_language(&settings.language, &win::ui_language());
 
@@ -2127,10 +2132,10 @@ fn main() {
         let _ = slint::invoke_from_event_loop(move || with_ctx(|c| if forward { c.go_forward() } else { c.go_back() }));
     });
 
-    if std::env::var_os("SPECSCOPE_SELFTEST").is_some() {
+    if std::env::var_os("SPEC64_SELFTEST").is_some() {
         let steps = Rc::new(selftest_steps());
         scope_common::after(300, move || run_selftest(steps, 0));
-    } else if std::env::var_os("SPECSCOPE_SCREENSHOT").is_some() {
+    } else if std::env::var_os("SPEC64_SCREENSHOT").is_some() {
         fn when_loaded() {
             with_ctx(|c| {
                 if c.st.borrow().loading {

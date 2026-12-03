@@ -1,4 +1,4 @@
-# SpecScope
+# Spec64
 
 System information, diagnostics and benchmarks for Windows and Linux.
 
@@ -12,18 +12,18 @@ Windows, in PowerShell (builds the app, then its installer with the app's SHA-25
 powershell -ExecutionPolicy Bypass -File dist.ps1
 ```
 
-Result: `target\dist\SpecScope Installer\` (setup.exe, SpecScope.exe, Установка.txt).
+Result: `target\dist\Spec64 Installer\` (setup.exe, Spec64.exe, Установка.txt).
 
 Linux:
 
 ```sh
-cargo build --release -p specscope
+cargo build --release -p spec64
 ```
 
 ## Layout
 
 ```
-crates/specscope/    the app
+crates/spec64/    the app
 crates/setup/       its installer (setup.exe)
 crates/common/      shared code (palette, Windows helpers)
 crates/ui/          shared Slint widgets

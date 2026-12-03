@@ -1,4 +1,4 @@
-// Controls shared by the three apps: the flat SpecScope look (buttons, tool buttons,
+// Controls shared by the three apps: the flat Spec64 look (buttons, tool buttons,
 // filled text fields, segmented strips, chips, switches, sliders, spinners, toasts,
 // dialogs). Colours only come from Theme.
 
@@ -174,7 +174,7 @@ export component ToolButton inherits Rectangle {
     }
 }
 
-// Filled, borderless text field (the SpecScope filter look).
+// Filled, borderless text field (the Spec64 filter look).
 export component Field inherits Rectangle {
     in-out property <string> text;
     in property <string> hint;
@@ -639,7 +639,7 @@ export struct DlgAction {
     enabled: bool,
 }
 
-// AlertDialog shell (SpecScope / NLightin look): dim barrier, card radius 8,
+// AlertDialog shell (Spec64 / NLightin look): dim barrier, card radius 8,
 // title row (optional icon, optional close button), content (children), actions at the end.
 export component ScopeDialog inherits Rectangle {
     in property <string> title;

@@ -1,13 +1,13 @@
 [package]
-name = "specscope"
+name = "spec64"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
-description = "SpecScope - system information, diagnostics and benchmarks for Windows and Linux"
+description = "Spec64 - system information, diagnostics and benchmarks for Windows and Linux"
 
 [[bin]]
-name = "SpecScope"
+name = "Spec64"
 path = "src/main.rs"
 
 [dependencies]

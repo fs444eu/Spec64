@@ -1,4 +1,4 @@
-//! System information for SpecScope — everything the pages show comes from here.
+//! System information for Spec64 — everything the pages show comes from here.
 //!
 //! The data is a map of WMI / CIM-shaped tables ("cpu" -> [Win32_Processor rows], ...)
 //! so the pages read the same keys on every OS:

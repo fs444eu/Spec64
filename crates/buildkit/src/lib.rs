@@ -43,7 +43,7 @@ pub fn ico(svg: &str, sizes: &[u32]) -> Vec<u8> {
 
 /// What goes into the EXE's version resource and manifest.
 pub struct Resources<'a> {
-    /// ProductName — the installer checks it ("SpecScope").
+    /// ProductName — the installer checks it ("Spec64").
     pub product: &'a str,
     pub description: &'a str,
     /// "0.1.0"

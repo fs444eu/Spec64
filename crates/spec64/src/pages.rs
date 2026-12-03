@@ -1,4 +1,4 @@
-//! Pages of SpecScope: the category tree and one builder per page (pages.py).
+//! Pages of Spec64: the category tree and one builder per page (pages.py).
 //!
 //! A builder takes the collected data and returns a page spec: Field | Value sections,
 //! a sortable table, or a benchmark page. Values that are None or "" are not shown.
